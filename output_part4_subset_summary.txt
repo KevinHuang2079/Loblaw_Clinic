@@ -1,0 +1,27 @@
+============================================================
+PART 4 — DATA SUBSET ANALYSIS
+Filter: Melanoma · miraclib · PBMC · baseline (time = 0)
+============================================================
+
+Total samples in subset : 656
+Unique subjects         : 656
+
+── Samples per project ──────────────────────────────────
+project  sample_count
+   prj1           384
+   prj3           272
+
+── Subjects by response status ──────────────────────────
+response_status  subject_count
+             no            325
+            yes            331
+
+── Subjects by sex ──────────────────────────────────────
+sex  subject_count
+  F            312
+  M            344
+
+── Average B-cell count (melanoma · male · responders · time=0) ──
+  10401.28
+
+============================================================

@@ -31,21 +31,20 @@ OUT_GENDER        = os.path.join(os.path.dirname(__file__), "output_part4_gender
 
 BASE_QUERY = """
     SELECT
-        p.name                          AS project,
+        sub.project_id                  AS project,
         sub.subject_id,
         sub.sex,
         sub.response,
         s.sample_id,
         cc.b_cell
     FROM samples s
-    JOIN subjects sub ON sub.subject_id  = s.subject_id
-    JOIN projects p   ON p.project_id    = sub.project_id
-    JOIN cell_counts cc ON cc.sample_id  = s.sample_id
-    WHERE sub.condition              = 'melanoma'
-      AND sub.treatment              = 'miraclib'
-      AND s.sample_type              = 'PBMC'
+    JOIN subjects sub   ON sub.subject_id = s.subject_id
+    JOIN cell_counts cc ON cc.sample_id   = s.sample_id
+    WHERE sub.condition               = 'melanoma'
+      AND sub.treatment               = 'miraclib'
+      AND s.sample_type               = 'PBMC'
       AND s.time_from_treatment_start = 0
-    ORDER BY p.name, sub.subject_id
+    ORDER BY sub.project_id, sub.subject_id
 """
 
 
