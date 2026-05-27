@@ -1,0 +1,185 @@
+Setup so far:
+python3 -m venv .venv
+source .venv/bin/activate
+
+pip install -r requirements.txt # or make setup
+brew install sqlite
+python load_data.py 
+
+Makefile:
+.PHONY: setup pipeline dashboard
+
+setup:
+	pip install -r requirements.txt
+
+pipeline:
+	python load_data.py
+	python analysis.py
+
+dashboard:
+	python dashboard.py
+
+pipeline:
+    python load_data.py
+    python init_analyze.py
+    # python stat_analyze.py   
+    # python data_subset_analyze.py
+
+Project: Loblaw Bio Clinical Trial Immune Cell AnalysisProject: Loblaw Bio Clinical Trial Immune Cell Analysis
+Repository structure:
+load_data.py                  # Part 1: DB init + CSV ingestion
+analyze_part2.py              # Part 2: cell frequency table
+stat_analyze.py               # Part 3: statistical analysis
+data_subset_analyze.py        # Part 4: baseline subset analysis
+tests/test_analysis.py        # 34 tests, all passing
+immune_data.db                # SQLite database
+cell-count.csv
+requirements.txt
+Makefile                      # partially done
+README.md                     # partially done
+Database schema (4 tables):
+projects → subjects → samples → cell_counts (normalized, FK-linked)
+Part 1 ✅ — load_data.py initializes SQLite DB and loads cell-count.csv
+Part 2 ✅ — analyze_part2.py: per-sample relative frequency table (sample, total_count, population, count, percentage), outputs output_part2_cell_frequencies.csv
+Part 3 ✅ — stat_analyze.py: filters melanoma/miraclib/PBMC, runs Mann-Whitney U tests per population, outputs output_part3_stats.csv + output_part3_boxplot.png
+Part 4 ✅ — data_subset_analyze.py: baseline (time=0) subset — samples per project, responder/non-responder counts, male/female counts, avg B-cell for melanoma male responders; outputs .txt report + 3 CSVs
+Tests ✅ — tests/test_analysis.py: 34/34 passing, in-memory SQLite fixture, covers all functions in Parts 2–4
+Still needed:
+
+init_analyze.py (pipeline orchestrator)
+Interactive dashboard + make dashboard
+Complete Makefile (setup, pipeline, dashboard)
+Complete README.md
+
+Instructions:
+Data Provided
+Data:
+
+File cell-count.csv contains cell count information for various immune cell populations of each patient sample. There are five populations: b_cell, cd8_t_cell, cd4_t_cell, nk_cell, and monocyte. Each row in the file corresponds to a biological sample.
+
+The file also includes sample metadata such as sample_id, indication, treatment, time_from_treatment_start, response, and gender.
+
+Your Task
+Bob Loblaw, a drug developer at Loblaw Bio, is running a clinical trial and needs your help to understand how his drug candidate affects immune cell populations. Your job is to:
+
+Design a Python program that meets Bob’s analytical needs, as outlined in Parts 1-4 below.
+
+Build an interactive dashboard to display the results from Bob's analysis.
+
+Part 1: Data Management
+
+Using the data provided in cell-count.csv, your first task is to:
+
+Design a relational database schema (using SQLite) that models this data effectively.
+
+Create a Python script named "load_data.py" in the root directory of your repository that:
+
+Initializes the database with your schema.
+
+Loads all rows from cell-count.csv.
+
+Requirements:
+The script must be named `load_data.py` and located in the root directory (not in subdirectories like `src/`).
+ - When executed with `python load_data.py`, it should create a SQLite database file (`.db` extension) in the repository root.
+- The script should be executable directly without command-line arguments or module-style execution (`python -m`).
+Part 2: Initial Analysis - Data Overview
+
+Bob’s first question is “What is the frequency of each cell type in each sample?” To answer this, your program should display a summary table of the relative frequency of each cell population. For each sample, calculate the total number of cells by summing the counts across all five populations. Then, compute the relative frequency of each population as a percentage of the total cell count for that sample. Each row represents one population from one sample and should have the following columns:
+
+sample: the sample id as in column sample in cell-count.csv
+
+total_count: total cell count of sample
+
+population: name of the immune cell population (e.g. b_cell, cd8_t_cell, etc.)
+
+count: cell count
+
+percentage: relative frequency in percentage
+
+Part 3: Statistical Analysis
+
+As the trial progresses, Bob wants to identify patterns that might predict treatment response and share those findings with his colleague, Yah D’yada. Using the data reported in the summary table, your program should provide functionality to:
+
+Compare the differences in cell population relative frequencies of melanoma patients receiving miraclib who respond (responders) versus those who do not (non-responders), with the overarching aim of predicting response to the treatment miraclib. Response information can be found in column "response", with value "yes" for responding and value "no" for non-responding. Please only include PBMC samples.
+
+Visualize the population relative frequencies comparing responders versus non-responders using a boxplot of for each immune cell population.
+
+Report which cell populations have a significant difference in relative frequencies between responders and non-responders. Statistics are needed to support any conclusion to convince Yah of Bob’s findings. 
+
+Part 4 Data Subset Analysis: 
+
+Bob also wants to explore specific subsets of the data to understand early treatment effects. Your program should query the database and filter the data to allow Bob to:
+
+Identify all melanoma PBMC samples at baseline (time_from_treatment_start is 0) from patients who have been treated with miraclib. 
+
+Among these samples, extend the query to determine:
+
+How many samples from each project
+
+How many subjects were responders/non-responders 
+
+How many subjects were males/females
+
+Considering Melanoma males, what is the average number of B cells for responders at time=0? Use two decimals (XXX.XX).
+*
+ 
+Must be a number greater than 0
+Submission Requirements
+Please submit your solution as a GitHub repository link.
+
+Your project should include:
+
+Your Python program with all accompanying files
+
+Any input or output files generated
+
+A README.md with:
+
+Any instructions needed to run your code and reproduce the outputs (We will run your code using GitHub Codespaces).
+
+An explanation of the schema used for the relational database, with rationale for the design and how this would scale if there were hundreds of projects, thousands of samples and various types of analytics you’d want to perform.
+
+A brief overview of your code structure and an explanation of why you designed it the way you did.
+
+A link to the dashboard.
+
+A Makefile in the root directory. We will use this to automatically grade your submission using GitHub Codespaces. Your Makefile must implement the following three targets exactly as named:
+make setup: Installs all necessary dependencies for your project (e.g., from a requirements.txt, environment.yml, or pyproject.toml).
+make pipeline: Executes your entire data pipeline sequentially from start to finish without any manual intervention. When our grader runs this command, it should initialize the database, load the data (Part 1), and generate all required output tables and plots (Parts 2-4). (Note: You may use pure Python, bash scripts, Snakemake, or any other orchestration tool, as long as make pipeline triggers the complete execution).
+make dashboard: Starts the local server for your interactive dashboard.
+ 
+ 
+
+ ls -L .
+Makefile                db_verify.py            load_data.py
+README.md               devlog.txt              notes.txt
+cell-count.csv          immune_data.db          requirements.txt
+
+┌──────────────┐       ┌────────────────┐       ┌────────────────────┐
+│   projects   │       │    subjects    │       │      samples       │
+│─────────────│       │───────────────│       │───────────────────│
+│ project_id  │──┐    │ subject_id    │──┐    │ sample_id          │
+│ name        │  └───▶│ project_id FK │  └───▶│ subject_id FK      │
+└─────────────┘        │ condition     │        │ sample_type        │
+                        │ age           │        │ time_from_treatment│
+                        │ sex           │        └────────────────────┘
+                        │ treatment     │                  │
+                        │ response      │                  ▼
+                        └───────────────┘        ┌────────────────────┐
+                                                  │    cell_counts     │
+                                                  │───────────────────│
+                                                  │ sample_id FK       │
+                                                  │ b_cell             │
+                                                  │ cd8_t_cell         │
+                                                  │ cd4_t_cell         │
+                                                  │ nk_cell            │
+                                                  │ monocyte           │
+                                                  └────────────────────┘
+csv snippits:
+project,subject,condition,age,sex,treatment,response,sample,sample_type,time_from_treatment_start,b_cell,cd8_t_cell,cd4_t_cell,nk_cell,monocyte
+prj1,sbj000,melanoma,57,M,miraclib,no,sample00000,PBMC,0,10908,24440,20491,13864,23511
+prj1,sbj000,melanoma,57,M,miraclib,no,sample00001,PBMC,7,6777,19407,33459,18170,23011
+prj1,sbj000,melanoma,57,M,miraclib,no,sample00002,PBMC,14,9794,22940,24274,17482,18332
+...
+prj2,sbj1599,melanoma,70,M,miraclib,yes,sample04798,WB,7,5772,31403,25845,14293,21818
+prj2,sbj1599,melanoma,70,M,miraclib,yes,sample04799,WB,14,11491,27660,19289,13265,22590
