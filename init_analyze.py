@@ -103,10 +103,10 @@ def main() -> None:
             "module":   "data_subset_analyze.py",
             "fn":       "main",
             "outputs":  [
-                "output_part4_report.txt",
+                "output_part4_subset_summary.txt",       
                 "output_part4_samples_per_project.csv",
-                "output_part4_responders.csv",
-                "output_part4_sex.csv",
+                "output_part4_response_counts.csv",      
+                "output_part4_gender_counts.csv",        
             ],
         },
     ]
